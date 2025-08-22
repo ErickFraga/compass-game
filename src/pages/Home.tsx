@@ -17,7 +17,13 @@ export const Home: React.FC = () => {
     setIsLoading(true);
     try {
       await createRoom();
-      navigate('/lobby');
+      // Navegar para a URL com o código da sala
+      const { roomCode: newRoomCode } = useGameStore.getState();
+      if (newRoomCode) {
+        navigate(`/lobby/${newRoomCode}`);
+      } else {
+        navigate('/lobby');
+      }
     } catch (error) {
       console.error('Erro ao criar sala:', error);
     } finally {
@@ -39,7 +45,8 @@ export const Home: React.FC = () => {
     setIsLoading(true);
     try {
       await joinRoom(roomCode.trim());
-      navigate('/lobby');
+      // Navegar para a URL com o código da sala
+      navigate(`/lobby/${roomCode.trim()}`);
     } catch (error) {
       console.error('Erro ao entrar na sala:', error);
     } finally {

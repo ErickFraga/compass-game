@@ -2,22 +2,20 @@ import React, { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 
 export const RoomHeader: React.FC = () => {
-  const { snapshot, socket } = useGameStore();
+  const { snapshot, isConnected } = useGameStore();
   const [copied, setCopied] = useState(false);
 
   const copyToClipboard = async () => {
     if (!snapshot?.code) return;
-
+    const roomUrl = `${window.location.origin}/join/${snapshot.code}`;
     try {
-      await navigator.clipboard.writeText(snapshot.code);
+      await navigator.clipboard.writeText(roomUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       console.error('Erro ao copiar código:', error);
     }
   };
-
-  const isConnected = socket?.connected;
 
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">

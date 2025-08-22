@@ -1,16 +1,24 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useGameStore } from '../store/useGameStore';
 import { RoomHeader } from '../components/RoomHeader';
 import { PlayersList } from '../components/PlayersList';
 
 export const Lobby: React.FC = () => {
   const navigate = useNavigate();
-  const { snapshot, playerId, playerName, rename, leave } = useGameStore();
+  const { roomCode: urlRoomCode } = useParams<{ roomCode: string }>();
+  const { snapshot, playerId, playerName, rename, leave, resume } = useGameStore();
   const [newName, setNewName] = useState(playerName);
   const [isRenaming, setIsRenaming] = useState(false);
 
   const isHost = snapshot?.hostId === playerId;
+
+  // Verificar se o usuário está na sala correta
+  if (urlRoomCode && snapshot && snapshot.code !== urlRoomCode) {
+    // Se o código da URL não corresponde ao da sala atual, redirecionar
+    navigate(`/join/${urlRoomCode}`);
+    return null;
+  }
 
   const handleRename = () => {
     if (!newName.trim() || newName === playerName) return;
@@ -35,6 +43,23 @@ export const Lobby: React.FC = () => {
     alert('Funcionalidade será implementada na próxima fase!');
   };
 
+  const handleShareRoom = () => {
+    const roomUrl = `${window.location.origin}/join/${snapshot?.code}`;
+    // if (navigator.share) {
+    //   navigator.share({
+    //     title: 'Compass Game - Sala',
+    //     text: `Entre na minha sala do Compass Game! Código: ${snapshot?.code}`,
+    //     url: roomUrl,
+    //   });
+    // } else {
+    navigator.clipboard.writeText(roomUrl).then(() => {
+      // alert('Link da sala copiado para a área de transferência!');
+    }).catch(() => {
+      // alert(`Link da sala: ${roomUrl}`);
+    });
+    // }
+  };
+
   if (!snapshot) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
@@ -53,6 +78,28 @@ export const Lobby: React.FC = () => {
 
         <div className="grid gap-6">
           <PlayersList />
+
+          {/* Seção para compartilhar a sala
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Compartilhar Sala</h3>
+            <div className="flex space-x-2">
+              <input
+                type="text"
+                value={`${window.location.origin}/join/${snapshot.code}`}
+                readOnly
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
+              />
+              <button
+                onClick={handleShareRoom}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+              >
+                Compartilhar
+              </button>
+            </div>
+            <p className="text-sm text-gray-500 mt-2">
+              Compartilhe este link para que outros jogadores entrem na sala
+            </p>
+          </div> */}
 
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
             <h3 className="text-lg font-semibold text-gray-800 mb-4">Seu Nome</h3>
