@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Dial } from '../components/Dial';
-import { Panel } from '../components/Panel';
-import { circDist, pointsForDistance } from '../lib/scoring';
+import { Dial } from './src/components/Dial';
+import { Panel } from './src/components/Panel';
+import { circDist, pointsForDistance } from './src/lib/scoring';
 
 type Phase = "idle" | "guessing" | "revealed";
 

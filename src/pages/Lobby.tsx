@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGameStore } from '../store/useGameStore';
 import { RoomHeader } from '../components/RoomHeader';
@@ -7,7 +7,7 @@ import { PlayersList } from '../components/PlayersList';
 export const Lobby: React.FC = () => {
   const navigate = useNavigate();
   const { roomCode: urlRoomCode } = useParams<{ roomCode: string }>();
-  const { snapshot, playerId, playerName, rename, leave, resume } = useGameStore();
+  const { snapshot, playerId, playerName, rename, leave, startGame } = useGameStore();
   const [newName, setNewName] = useState(playerName);
   const [isRenaming, setIsRenaming] = useState(false);
 
@@ -19,6 +19,13 @@ export const Lobby: React.FC = () => {
     navigate(`/join/${urlRoomCode}`);
     return null;
   }
+
+  // Redirecionar automaticamente quando o jogo começar
+  useEffect(() => {
+    if (snapshot && snapshot.status === 'playing') {
+      navigate('/table');
+    }
+  }, [snapshot, navigate]);
 
   const handleRename = () => {
     if (!newName.trim() || newName === playerName) return;
@@ -39,25 +46,8 @@ export const Lobby: React.FC = () => {
   };
 
   const handleStartGame = () => {
-    // Placeholder para a fase 3
-    alert('Funcionalidade será implementada na próxima fase!');
-  };
-
-  const handleShareRoom = () => {
-    const roomUrl = `${window.location.origin}/join/${snapshot?.code}`;
-    // if (navigator.share) {
-    //   navigator.share({
-    //     title: 'Compass Game - Sala',
-    //     text: `Entre na minha sala do Compass Game! Código: ${snapshot?.code}`,
-    //     url: roomUrl,
-    //   });
-    // } else {
-    navigator.clipboard.writeText(roomUrl).then(() => {
-      // alert('Link da sala copiado para a área de transferência!');
-    }).catch(() => {
-      // alert(`Link da sala: ${roomUrl}`);
-    });
-    // }
+    startGame();
+    // Não redirecionar aqui, deixar o useEffect fazer isso
   };
 
   if (!snapshot) {

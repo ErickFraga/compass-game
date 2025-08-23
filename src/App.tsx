@@ -3,7 +3,8 @@ import { AppInitializer } from './components/AppInitializer';
 import { Home } from './pages/Home';
 import { Join } from './pages/Join';
 import { Lobby } from './pages/Lobby';
-import { Game } from './pages/Game';
+import { Game } from '../old.Game';
+import { Table } from './pages/Table';
 
 function App() {
   return (
@@ -13,7 +14,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/join/:roomCode" element={<Join />} />
         <Route path="/lobby/:roomCode" element={<Lobby />} />
-        <Route path="/game" element={<Game />} />
+        <Route path="/table" element={<Table />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

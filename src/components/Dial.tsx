@@ -3,28 +3,33 @@ import { BANDS } from '../lib/scoring';
 import { cva } from "class-variance-authority";
 
 type DialProps = {
-  value: number;
+  value?: number;
   onChange?: (v: number) => void;
   radius?: number;
   showMarkerAt?: number;
   labelLeft?: string;
   labelRight?: string;
   showScoreBands?: boolean;
+  readOnly?: boolean;
+  showMarker?: boolean;
 };
 
 export const Dial: React.FC<DialProps> = ({
-  value,
+  value = 50,
   onChange,
   radius = 140,
   showMarkerAt,
   labelLeft = "Doce",
   labelRight = "Salgado",
-  showScoreBands = false
+  showScoreBands = false,
+  readOnly = false,
+  showMarker = true
 }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const isDragging = useRef(false);
   const size = radius * 2 + 20;
   const center = size / 2;
+
 
   const valueToAngle = (val: number) => {
     return (100 - val) / 100 * 180;
@@ -39,7 +44,7 @@ export const Dial: React.FC<DialProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (!onChange) return;
+    if (!onChange || readOnly) return;
     e.preventDefault();
     isDragging.current = true;
     svgRef.current?.setPointerCapture(e.pointerId);
@@ -47,20 +52,20 @@ export const Dial: React.FC<DialProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (!onChange || !isDragging.current) return;
+    if (!onChange || !isDragging.current || readOnly) return;
     e.preventDefault();
     updateValue(e);
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
-    if (!onChange) return;
+    if (!onChange || readOnly) return;
     e.preventDefault();
     isDragging.current = false;
     svgRef.current?.releasePointerCapture(e.pointerId);
   };
 
   const updateValue = (e: React.PointerEvent) => {
-    if (!svgRef.current || !onChange) return;
+    if (!svgRef.current || !onChange || readOnly) return;
     const rect = svgRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -74,12 +79,12 @@ export const Dial: React.FC<DialProps> = ({
     if (angle > 180) angle = 180;
 
 
-    const newValue = 100 - angleToValue(angle);
+    const newValue = Math.round(100 - angleToValue(angle));
     onChange(newValue);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (!onChange) return;
+    if (!onChange || readOnly) return;
     const step = 1;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -139,21 +144,25 @@ export const Dial: React.FC<DialProps> = ({
 
   return (
     <div className="flex flex-col items-center gap-4">
+      <div className="text-sm text-gray-600 mb-2">targetValue: {showMarkerAt}</div>
+      <div className="text-sm text-gray-600 mb-2">currentValue: {value}</div>
+      <div className="text-sm text-gray-600 mb-2">showScoreBands: {showScoreBands ? "true" : "false"}</div>
       <svg
         ref={svgRef}
         width={size}
         height={size / 2 + 10}
-        className="touch-none select-none"
+        className={`touch-none select-none focus:outline-none ${readOnly ? 'cursor-default' : 'cursor-pointer'} `}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onKeyDown={handleKeyDown}
-        tabIndex={onChange ? 0 : -1}
+        tabIndex={onChange && !readOnly ? 0 : -1}
         role="slider"
         aria-label="Dial de palpite"
         aria-valuenow={value}
         aria-valuemin={0}
         aria-valuemax={100}
+        aria-readonly={readOnly}
       >
 
         <path
@@ -198,23 +207,25 @@ export const Dial: React.FC<DialProps> = ({
           className="stroke-gray-400 fill-none"
         />
 
-        <line
-          x1={center}
-          y1={center}
-          x2={center + (radius - 10) * Math.cos(currentAngle * Math.PI / 180)}
-          y2={center + (radius - 10) * Math.sin(currentAngle * Math.PI / 180) * -1}
-          className="stroke-red-700"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
+        {/* Ponteiro do jogador */}
+        {showMarker && <>
+          <line
+            x1={center}
+            y1={center}
+            x2={center + (radius - 10) * Math.cos(currentAngle * Math.PI / 180)}
+            y2={center + (radius - 10) * Math.sin(currentAngle * Math.PI / 180) * -1}
+            className="stroke-red-700"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <circle
+            cx={center}
+            cy={center}
+            r="6"
+            className="stroke-red-700 fill-red-700"
+          />
 
-        <circle
-          cx={center}
-          cy={center}
-          r="6"
-
-          className="stroke-red-700 fill-red-700"
-        />
+        </>}
       </svg>
 
       <div className="flex justify-between w-full max-w-xs text-sm text-gray-600">

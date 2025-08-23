@@ -19,12 +19,13 @@ export const PlayersList: React.FC = () => {
             <div
               key={player.id}
               className={`flex items-center justify-between p-3 rounded-lg border ${isCurrentPlayer
-                  ? 'bg-blue-50 border-blue-200'
-                  : 'bg-gray-50 border-gray-200'
+                ? 'bg-blue-50 border-blue-200'
+                : 'bg-gray-50 border-gray-200'
                 }`}
             >
               <div className="flex items-center space-x-3">
                 <div className="flex items-center space-x-2">
+                  <div className={`w-2 h-2 rounded-full ${player.connected ? 'bg-green-500' : 'bg-gray-400'}`} />
                   <span className="text-sm font-medium text-gray-800">
                     {player.name}
                   </span>
@@ -42,9 +43,8 @@ export const PlayersList: React.FC = () => {
               </div>
 
               <div className="flex items-center space-x-2">
-                <div className={`w-2 h-2 rounded-full ${player.connected ? 'bg-green-500' : 'bg-gray-400'}`} />
-                <span className="text-xs text-gray-500">
-                  {player.connected ? 'Online' : 'Offline'}
+                <span className="text-sm font-semibold text-blue-800">
+                  {player.score} pontos
                 </span>
               </div>
             </div>
